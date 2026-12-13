@@ -63,31 +63,29 @@ DuckDNS-токен хранится в защищённом каталоге н�
 
 ## Установка одной командой
 
-Открой Entware shell на Keenetic под пользователем `root` и вставь одну команду:
+Открой Entware shell на Keenetic под пользователем `root` и вставь команду целиком:
 
 ```sh
-wget -O /tmp/install.sh https://github.com/XabTab/WG-MANAGER/releases/latest/download/install.sh && sh /tmp/install.sh
+command -v sha256sum >/dev/null 2>&1 || { echo "Не найдена sha256sum: проверка установщика невозможна, запуск отменён."; exit 1; }
+wget -O /tmp/install.sh https://github.com/XabTab/WG-MANAGER/releases/latest/download/install.sh &&
+wget -O /tmp/SHA256SUMS-release.txt https://github.com/XabTab/WG-MANAGER/releases/latest/download/SHA256SUMS-release.txt &&
+(cd /tmp && sha256sum -c SHA256SUMS-release.txt) &&
+sh /tmp/install.sh
 ```
 
-Команда скачивает установщик непосредственно из публичного GitHub-репозитория и запускает его. Не запускай её из приглашения Keenetic CLI `(config)>`: нужен именно shell Entware с правами root.
+Команда скачивает установщик и файл контрольной суммы из последнего стабильного GitHub Release. Сначала выполняется проверка `SHA-256`; установщик запускается **только если проверка завершилась успешно**. Если `sha256sum` отсутствует или контрольная сумма не совпала, цепочка останавливается и скрипт не запускается.
 
-### Проверка контрольной суммы
+GitHub перенаправляет адрес `releases/latest/download/install.sh` на asset `install.sh` последнего стабильного релиза. Поэтому после выхода новых версий сама команда установки останется прежней: отдельный симлинк в репозитории не нужен. В каждом релизе должны сохраняться одинаковые имена assets: `install.sh` и `SHA256SUMS-release.txt`.
 
-Перед запуском можно отдельно скачать файл контрольных сумм и проверить установщик (если в Entware доступна команда `sha256sum`):
+Не запускай команду из приглашения Keenetic CLI `(config)>`: нужен именно shell Entware с правами root.
 
-```sh
-wget -O /tmp/SHA256SUMS-release.txt https://github.com/XabTab/WG-MANAGER/releases/latest/download/SHA256SUMS-release.txt
-cd /tmp && sha256sum -c SHA256SUMS-release.txt
-```
+### Ручная установка
 
-Ожидаемый результат для установщика — `install.sh: OK`. Только после успешной проверки запускай `sh /tmp/install.sh`.
-
-
-Альтернативно можно скачать файл вручную: `wg-manager-install-v5.1.6.sh`, положить его в `/opt` и выполнить:
+Можно скачать те же два файла отдельно, сохранить их в `/tmp`, выполнить `cd /tmp && sha256sum -c SHA256SUMS-release.txt`, а после успешной проверки запустить:
 
 ```sh
-chmod 700 /opt/wg-manager-install-v5.1.6.sh
-/opt/bin/sh /opt/wg-manager-install-v5.1.6.sh
+chmod 700 /tmp/install.sh
+/opt/bin/sh /tmp/install.sh
 ```
 
 Установщик создаёт резервные копии заменяемых файлов. SSH-пароль, DuckDNS-токен, SMTP-пароль и конфигурации с секретами в резервную копию не включаются.
