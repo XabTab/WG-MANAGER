@@ -1,0 +1,52 @@
+name: Publish WG-MANAGER v5.1.6 release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    name: Create GitHub Release and upload installer
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verify installer and checksum
+        run: |
+          test -s wg-manager-install-v5.1.6.sh
+          test -s SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+
+      - name: Create tag and publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v5.1.6"
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; nothing to publish."
+            exit 0
+          fi
+
+          if git rev-parse "$TAG" >/dev/null 2>&1; then
+            TAG_COMMIT="$(git rev-parse "$TAG^{commit}")"
+            if [ "$TAG_COMMIT" != "$GITHUB_SHA" ]; then
+              echo "Local tag $TAG points to a different commit; refusing to publish."
+              exit 1
+            fi
+          else
+            git tag -a "$TAG" -m "WG-MANAGER $TAG"
+          fi
+
+          git push origin "refs/tags/$TAG"
+
+          gh release create "$TAG" \
+            wg-manager-install-v5.1.6.sh \
+            SHA256SUMS.txt \
+            --title "WG-MANAGER $TAG" \
+            --notes-file CHANGELOG.md
