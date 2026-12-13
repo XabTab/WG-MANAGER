@@ -1,0 +1,1 @@
+02fb0fbbdfc30eb65b0182c655536cb5ba06d6cba71ec7d189776ab6eaf78a91  wg-manager-install-v5.1.6.sh
