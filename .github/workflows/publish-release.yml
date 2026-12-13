@@ -1,0 +1,46 @@
+name: Publish WG-MANAGER release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to publish"
+        required: true
+        default: "v5.1.6"
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Verify release files and SHA-256
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s wg-manager-install-v5.1.6.sh
+          test -s SHA256SUMS.txt
+          actual="$(sha256sum wg-manager-install-v5.1.6.sh | awk '{print $1}')"
+          expected="$(awk '$2 == "wg-manager-install-v5.1.6.sh" {print $1}' SHA256SUMS.txt)"
+          test -n "$expected"
+          test "$actual" = "$expected"
+          echo "SHA-256 verified: $actual"
+
+      - name: Create GitHub Release and upload assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release create "$RELEASE_TAG" \
+            wg-manager-install-v5.1.6.sh \
+            SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" \
+            --target main \
+            --title "WG-MANAGER $RELEASE_TAG" \
+            --notes-file CHANGELOG.md
