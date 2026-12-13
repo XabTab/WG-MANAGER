@@ -66,7 +66,7 @@ DuckDNS-токен хранится в защищённом каталоге н�
 Открой Entware shell на Keenetic под пользователем `root` и вставь одну команду:
 
 ```sh
-wget -O /tmp/install.sh https://raw.githubusercontent.com/XabTab/WG-MANAGER/main/wg-manager-install-v5.1.6.sh && sh /tmp/install.sh
+wget -O /tmp/install.sh https://github.com/XabTab/WG-MANAGER/releases/download/v5.1.6/install.sh && sh /tmp/install.sh
 ```
 
 Команда скачивает установщик непосредственно из публичного GitHub-репозитория и запускает его. Не запускай её из приглашения Keenetic CLI `(config)>`: нужен именно shell Entware с правами root.
