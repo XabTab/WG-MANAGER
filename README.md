@@ -61,9 +61,17 @@ DuckDNS-токен хранится в защищённом каталоге н�
 
 Фактическое поведение зависит от модели роутера, версии KeeneticOS, конфигурации WAN и провайдера. Перед установкой на рабочий маршрутизатор изучи скрипт и сделай собственную резервную копию.
 
-## Установка
+## Установка одной командой
 
-Скопируй `wg-manager-install-v5.1.6.sh` в `/opt` на роутере. Запусти из Entware shell от `root`, а не из приглашения Keenetic CLI `(config)>`:
+Открой Entware shell на Keenetic под пользователем `root` и вставь одну команду:
+
+```sh
+wget -O /tmp/install.sh https://raw.githubusercontent.com/XabTab/WG-MANAGER/main/wg-manager-install-v5.1.6.sh && sh /tmp/install.sh
+```
+
+Команда скачивает установщик непосредственно из публичного GitHub-репозитория и запускает его. Не запускай её из приглашения Keenetic CLI `(config)>`: нужен именно shell Entware с правами root.
+
+Альтернативно можно скачать файл вручную: `wg-manager-install-v5.1.6.sh`, положить его в `/opt` и выполнить:
 
 ```sh
 chmod 700 /opt/wg-manager-install-v5.1.6.sh
