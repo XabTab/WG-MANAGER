@@ -27,7 +27,8 @@ jobs:
           sudo apt-get install --yes shellcheck
 
       - name: Run ShellCheck
-        run: # SC3045 is intentionally excluded: BusyBox ash (the target shell) supports read -s for hidden password input.
+        run: |
+          # SC3045 is intentionally excluded: BusyBox ash (the target shell) supports read -s for hidden password input.
           shellcheck --shell=sh --severity=warning --exclude=SC3045 wg-manager-install-v5.1.6.sh
 
       - name: Verify SHA-256
