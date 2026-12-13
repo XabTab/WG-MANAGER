@@ -66,10 +66,22 @@ DuckDNS-токен хранится в защищённом каталоге н�
 Открой Entware shell на Keenetic под пользователем `root` и вставь одну команду:
 
 ```sh
-wget -O /tmp/install.sh https://github.com/XabTab/WG-MANAGER/releases/download/v5.1.6/install.sh && sh /tmp/install.sh
+wget -O /tmp/install.sh https://github.com/XabTab/WG-MANAGER/releases/latest/download/install.sh && sh /tmp/install.sh
 ```
 
 Команда скачивает установщик непосредственно из публичного GitHub-репозитория и запускает его. Не запускай её из приглашения Keenetic CLI `(config)>`: нужен именно shell Entware с правами root.
+
+### Проверка контрольной суммы
+
+Перед запуском можно отдельно скачать файл контрольных сумм и проверить установщик (если в Entware доступна команда `sha256sum`):
+
+```sh
+wget -O /tmp/SHA256SUMS-release.txt https://github.com/XabTab/WG-MANAGER/releases/latest/download/SHA256SUMS-release.txt
+cd /tmp && sha256sum -c SHA256SUMS-release.txt
+```
+
+Ожидаемый результат для установщика — `install.sh: OK`. Только после успешной проверки запускай `sh /tmp/install.sh`.
+
 
 Альтернативно можно скачать файл вручную: `wg-manager-install-v5.1.6.sh`, положить его в `/opt` и выполнить:
 
